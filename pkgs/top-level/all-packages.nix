@@ -412,9 +412,9 @@ with pkgs;
   dotnet-aspnetcore_10 = dotnetCorePackages.aspnetcore_10_0;
   dotnet-aspnetcore_11 = dotnetCorePackages.aspnetcore_11_0;
 
-  dotnet-sdk = dotnetCorePackages.sdk_8_0;
-  dotnet-runtime = dotnetCorePackages.runtime_8_0;
-  dotnet-aspnetcore = dotnetCorePackages.aspnetcore_8_0;
+  dotnet-sdk = dotnetCorePackages.sdk_10_0;
+  dotnet-runtime = dotnetCorePackages.runtime_10_0;
+  dotnet-aspnetcore = dotnetCorePackages.aspnetcore_10_0;
 
   inherit (dotnetCorePackages)
     buildDotnetModule
@@ -1013,8 +1013,6 @@ with pkgs;
 
   inherit (callPackages ../development/libraries/sdbus-cpp { }) sdbus-cpp sdbus-cpp_2;
 
-  ufolint = with python3Packages; toPythonApplication ufolint;
-
   ventoy-full = ventoy.override {
     withCryptsetup = true;
     withXfs = true;
@@ -1104,36 +1102,6 @@ with pkgs;
 
   fceux-qt5 = fceux.override { ___qtVersion = "5"; };
   fceux-qt6 = fceux.override { ___qtVersion = "6"; };
-
-  ppsspp-sdl =
-    let
-      argset = {
-        enableQt = false;
-        enableVulkan = true;
-        forceWayland = false;
-      };
-    in
-    ppsspp.override argset;
-
-  ppsspp-sdl-wayland =
-    let
-      argset = {
-        enableQt = false;
-        enableVulkan = false; # https://github.com/hrydgard/ppsspp/issues/13845
-        forceWayland = true;
-      };
-    in
-    ppsspp.override argset;
-
-  ppsspp-qt =
-    let
-      argset = {
-        enableQt = true;
-        enableVulkan = false; # https://github.com/hrydgard/ppsspp/issues/11628
-        forceWayland = false;
-      };
-    in
-    ppsspp.override argset;
 
   py65 = with python3.pkgs; toPythonApplication py65;
 
@@ -1310,8 +1278,6 @@ with pkgs;
   foxdot = with python3Packages; toPythonApplication foxdot;
 
   fluffychat-web = fluffychat.override { targetFlutterPlatform = "web"; };
-
-  gams = callPackage ../tools/misc/gams (config.gams or { });
 
   gancioPlugins = recurseIntoAttrs (callPackage ../by-name/ga/gancio/plugins.nix { });
 
@@ -2819,8 +2785,6 @@ with pkgs;
   corretto25 = javaPackages.compiler.corretto25;
 
   inherit (callPackage ../development/compilers/crystal { })
-    crystal_1_14
-    crystal_1_15
     crystal_1_16
     crystal_1_17
     crystal_1_18
@@ -3542,7 +3506,6 @@ with pkgs;
     (rec {
       llvmPackagesSet = recurseIntoAttrs (callPackages ../development/compilers/llvm { });
 
-      llvmPackages_18 = llvmPackagesSet."18";
       llvmPackages_19 = llvmPackagesSet."19";
       llvmPackages_20 = llvmPackagesSet."20";
       llvmPackages_21 = llvmPackagesSet."21";
@@ -3551,7 +3514,6 @@ with pkgs;
 
       mkLLVMPackages = llvmPackagesSet.mkPackage;
     })
-    llvmPackages_18
     llvmPackages_19
     llvmPackages_20
     llvmPackages_21
@@ -3559,11 +3521,6 @@ with pkgs;
     llvmPackages_23
     mkLLVMPackages
     ;
-
-  clang_18 = llvmPackages_18.clang;
-  lld_18 = llvmPackages_18.lld;
-  lldb_18 = llvmPackages_18.lldb;
-  llvm_18 = llvmPackages_18.llvm;
 
   clang_19 = llvmPackages_19.clang;
   lld_19 = llvmPackages_19.lld;
@@ -4460,21 +4417,6 @@ with pkgs;
     libc = targetPackages.preLibcHeaders or preLibcHeaders;
   };
 
-  # Held back 2.38 release. Remove once all dependencies are ported to 2.39.
-  binutils-unwrapped_2_38 = callPackage ../development/tools/misc/binutils/2.38 {
-    autoreconfHook = autoreconfHook269;
-    # FHS sys dirs presumably only have stuff for the build platform
-    noSysDirs = (stdenv.targetPlatform != stdenv.hostPlatform) || noSysDirs;
-  };
-
-  libbfd_2_38 = callPackage ../development/tools/misc/binutils/2.38/libbfd.nix {
-    autoreconfHook = buildPackages.autoreconfHook269;
-  };
-
-  libopcodes_2_38 = callPackage ../development/tools/misc/binutils/2.38/libopcodes.nix {
-    autoreconfHook = buildPackages.autoreconfHook269;
-  };
-
   # Here we select the default bintools implementations to be used.  Note when
   # cross compiling these are used not for this stage but the *next* stage.
   # That is why we choose using this stage's target platform / next stage's
@@ -4742,11 +4684,6 @@ with pkgs;
     # TODO: Erroneous references to GHC on aarch64-darwin: https://github.com/NixOS/nixpkgs/issues/318013
     (if stdenv.hostPlatform.isDarwin then lib.id else haskell.lib.compose.justStaticExecutables)
       haskellPackages.haskell-ci;
-
-  nexusmods-app-unfree = nexusmods-app.override {
-    pname = "nexusmods-app-unfree";
-    _7zz = _7zz-rar;
-  };
 
   nwjs-sdk = nwjs.override {
     sdk = true;
@@ -5764,6 +5701,7 @@ with pkgs;
 
   nss_latest = callPackage ../development/libraries/nss/latest.nix { };
   nss_esr = callPackage ../development/libraries/nss/esr.nix { };
+  nss_3_133 = callPackage ../development/libraries/nss/3_133.nix { };
   nss = nss_esr;
   nssTools = nss.tools;
 
@@ -5917,6 +5855,7 @@ with pkgs;
 
   inherit
     ({
+      protobuf_37 = callPackage ../development/libraries/protobuf/37.nix { };
       protobuf_36 = callPackage ../development/libraries/protobuf/36.nix { };
       protobuf_35 = callPackage ../development/libraries/protobuf/35.nix { };
       protobuf_34 = callPackage ../development/libraries/protobuf/34.nix { };
@@ -5937,6 +5876,7 @@ with pkgs;
         abseil-cpp = abseil-cpp_202103;
       };
     })
+    protobuf_37
     protobuf_36
     protobuf_35
     protobuf_34
@@ -6697,9 +6637,6 @@ with pkgs;
 
   inherit
     ({
-      kanidm_1_10 = callPackage ../servers/kanidm/1_10.nix {
-        kanidmWithSecretProvisioning = kanidmWithSecretProvisioning_1_10;
-      };
       kanidm_1_11 = callPackage ../servers/kanidm/1_11.nix {
         kanidmWithSecretProvisioning = kanidmWithSecretProvisioning_1_11;
       };
@@ -6707,14 +6644,11 @@ with pkgs;
         kanidmWithSecretProvisioning = kanidmWithSecretProvisioning_1_12;
       };
 
-      kanidmWithSecretProvisioning_1_10 = kanidm_1_10.override { enableSecretProvisioning = true; };
       kanidmWithSecretProvisioning_1_11 = kanidm_1_11.override { enableSecretProvisioning = true; };
       kanidmWithSecretProvisioning_1_12 = kanidm_1_12.override { enableSecretProvisioning = true; };
     })
-    kanidm_1_10
     kanidm_1_11
     kanidm_1_12
-    kanidmWithSecretProvisioning_1_10
     kanidmWithSecretProvisioning_1_11
     kanidmWithSecretProvisioning_1_12
     ;
@@ -8049,16 +7983,11 @@ with pkgs;
   jackmix_jack1 = jackmix.override { jack = jack1; };
 
   inherit (callPackage ../applications/networking/cluster/k3s { })
-    k3s_1_34
     k3s_1_35
     k3s_1_36
     k3s_1_37
     ;
   k3s = k3s_1_36;
-
-  kotatogram-desktop =
-    callPackage ../applications/networking/instant-messengers/telegram/kotatogram-desktop
-      { };
 
   kubectl-convert = kubectl.convert;
 
@@ -8502,9 +8431,7 @@ with pkgs;
     timeshift-minimal
     ;
 
-  tlp = callPackage ../tools/misc/tlp {
-    inherit (linuxPackages) x86_energy_perf_policy;
-  };
+  tlp = callPackage ../tools/misc/tlp { };
 
   trustedqsl = tqsl; # Alias added 2019-02-10
 
@@ -8890,9 +8817,7 @@ with pkgs;
     withLibglut = false;
   };
 
-  crawlTiles = callPackage ../by-name/cr/crawl/package.nix {
-    tileMode = true;
-  };
+  crawlTiles = crawl.override { tileMode = true; };
 
   curseofwar-sdl = curseofwar.override {
     withSDL = true;
