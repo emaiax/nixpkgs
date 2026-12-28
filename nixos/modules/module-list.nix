@@ -291,6 +291,7 @@
   ./programs/nethoscope.nix
   ./programs/nexttrace.nix
   ./programs/nh.nix
+  ./programs/nightjar.nix
   ./programs/nix-index.nix
   ./programs/nix-ld.nix
   ./programs/nix-required-mounts.nix
@@ -368,6 +369,7 @@
   ./programs/vivid.nix
   ./programs/vlc.nix
   ./programs/vscode.nix
+  ./programs/w3m.nix
   ./programs/wavemon.nix
   ./programs/wayland/dux-shell.nix
   ./programs/wayland/dwl.nix
@@ -609,6 +611,7 @@
   ./services/desktops/dunst.nix
   ./services/desktops/espanso.nix
   ./services/desktops/flatpak.nix
+  ./services/desktops/gammastep.nix
   ./services/desktops/geoclue2.nix
   ./services/desktops/gnome/at-spi2-core.nix
   ./services/desktops/gnome/evolution-data-server.nix
@@ -896,6 +899,7 @@
   ./services/misc/castsponsorskip.nix
   ./services/misc/cfdyndns.nix
   ./services/misc/cgminer.nix
+  ./services/misc/cleanuparr.nix
   ./services/misc/clipcat.nix
   ./services/misc/clipmenu.nix
   ./services/misc/cliproxyapi.nix
@@ -1977,7 +1981,6 @@
   ./services/x11/hardware/wacom.nix
   ./services/x11/imwheel.nix
   ./services/x11/picom.nix
-  ./services/x11/redshift.nix
   ./services/x11/touchegg.nix
   ./services/x11/unclutter-xfixes.nix
   ./services/x11/unclutter.nix
